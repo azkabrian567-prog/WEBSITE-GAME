@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GameWorld — Katalog Game</title>
+  <style>
+    :root{
+      --primary:#4e54c8; --accent:#8f94fb; --muted:#0000FF; --bg:#FFFFFF;
+      --card-radius:16px; --glass: rgba(255,255,255,0.7);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, Poppins, system-ui, -apple-system, 'Segoe UI', Roboto; background:linear-gradient(180deg,var(--bg),#00FF00);color:#111}
+
+    /* HEADER */
+    header{position:sticky;top:0;z-index:60;background:linear-gradient(90deg,var(--primary),var(--accent));padding:12px 20px;display:flex;align-items:center;justify-content:space-between;color:#fff}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.15);display:grid;place-items:center;font-weight:700}
+    nav a{color:white;text-decoration:none;margin:0 10px;font-weight:600;opacity:0.95}
+    nav a:hover{opacity:1}
+    .nav-right{display:flex;align-items:center;gap:12px}
+    .btn-cta{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.08);padding:8px 14px;border-radius:12px;color:white;cursor:pointer}
+
+    /* HERO */
+    .hero{max-width:1200px;margin:24px auto;padding:28px;border-radius:18px;background:linear-gradient(180deg,rgba(78,84,200,0.12),rgba(143,148,251,0.06));display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:center}
+    .hero h1{margin:0;font-size:28px;color:var(--primary)}
+    .hero p{margin:8px 0;color:var(--muted)}
+    .search-inline{display:flex;gap:10px;margin-top:12px}
+    .search-inline input{flex:1;padding:10px 14px;border-radius:12px;border:1px solid rgba(0,0,0,0.06)}
+    .search-inline button{padding:10px 14px;border-radius:12px;border:none;background:var(--primary);color:#fff;cursor:pointer}
+    .hero-visual{display:grid;place-items:center}
+    .hero-visual .card-hero{width:320px;height:180px;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(78,84,200,0.12)}
+    .small-meta{display:flex;gap:8px;margin-top:10px}
+    .chip{background:var(--glass);padding:6px 10px;border-radius:999px;font-size:13px;color:var(--primary);border:1px solid rgba(78,84,200,0.06)}
+
+    /* CONTROLS */
+    .controls{max-width:1200px;margin:18px auto;display:flex;gap:12px;align-items:center;padding:0 20px}
+    .categories{display:flex;gap:8px;flex-wrap:wrap}
+    .category-btn{padding:8px 12px;border-radius:999px;border:1px solid rgba(78,84,200,0.12);background:white;cursor:pointer}
+    .category-btn.active{background:linear-gradient(90deg,var(--primary),var(--accent));color:white;border:none}
+    .spacer{flex:1}
+    .sort-select{padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.06)}
+
+    /* GRID */
+    .grid{max-width:1200px;margin:20px auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .game-card{background:white;border-radius:var(--card-radius);overflow:hidden;box-shadow:0 10px 25px rgba(13,15,30,0.06);cursor:pointer;transition:transform .28s ease,box-shadow .28s ease}
+    .game-card:hover{transform:translateY(-8px);box-shadow:0 20px 40px rgba(13,15,30,0.09)}
+    .game-thumb{height:140px;object-fit:cover;width:100%}
+    .game-body{padding:14px}
+    .game-title{margin:0;font-size:16px;color:var(--primary);display:flex;justify-content:space-between;align-items:center}
+    .game-desc{color:var(--muted);font-size:13px;margin:8px 0}
+    .meta-row{display:flex;gap:10px;align-items:center}
+    .meta-pill{background:#f3f4f6;padding:6px 8px;border-radius:8px;font-size:12px;color:#374151}
+    .card-actions{display:flex;gap:8px;margin-top:10px}
+    .btn{padding:8px 12px;border-radius:10px;border:none;cursor:pointer}
+    .btn-outline{background:transparent;border:1px solid rgba(0,0,0,0.08)}
+    .btn-primary{background:var(--primary);color:white}
+
+    /* MODAL FULL DETAIL */
+    .modal{position:fixed;inset:0;display:none;backdrop-filter:blur(4px);background:rgba(0,0,0,0.45);z-index:120;align-items:center;justify-content:center;padding:20px}
+    .modal.show{display:flex}
+    .modal-panel{width:100%;max-width:920px;background:white;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:420px 1fr}
+    .modal-left img{width:100%;height:100%;object-fit:cover}
+    .modal-right{padding:20px}
+    .close-x{float:right;font-size:20px;border:none;background:transparent;cursor:pointer}
+    .play-btn{display:inline-block;padding:10px 16px;border-radius:12px;background:linear-gradient(90deg,var(--primary),var(--accent));color:white;border:none;cursor:pointer}
+
+    /* ABOUT & CONTACT */
+    .panel{max-width:900px;margin:28px auto;padding:20px;background:white;border-radius:14px;box-shadow:0 10px 25px rgba(13,15,30,0.05)}
+
+    footer{max-width:1200px;margin:30px auto;padding:16px;text-align:center;color:var(--muted)}
+
+    /* RESPONSIVE */
+    @media (max-width:880px){.hero{grid-template-columns:1fr;gap:16px;padding:18px}.modal-panel{grid-template-columns:1fr}.hero-visual{display:none}.search-inline input{width:100%}.controls{padding:0 12px}}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">BRIAN</div>
+      <div>
+        <div style="font-weight:700">GAME </div>
+        <div style="font-size:12px;opacity:.85">DAFTAR GAME AAA GAME</div>
+      </div>
+    </div>
+    <nav class="nav-right">
+      <a href="#home">Home</a>
+      <a href="#games">Games</a>
+      <a href="#categories">Categories</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button class="btn-cta" id="toggleTheme">Tema</button>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <main>
+    <section id="home" class="hero">
+      <div>
+        <h1>Temukan game seru untuk mengasah skill & bersenang-senang</h1>
+        <p>Cepat, aman, dan mudah — katalog game interaktif ini dibuat untuk tugas proyek siswa SMP Kelas 8. Gunakan filter untuk menemukan genre favoritmu!</p>
+
+        <div class="search-inline">
+          <input id="searchInput" type="search" placeholder="Cari judul game, genre, atau kata kunci...">
+          <button id="searchBtn">Cari</button>
+        </div>
+
+        <div class="small-meta">
+          <div class="chip">Gratis</div>
+          <div class="chip">Ringan</div>
+          <div class="chip">Cocok untuk skil issu</div>
+        </div>
+      </div>
+
+      <section class="hero-visual">
+  <div class="card-hero">
+    <img id="heroImage" src="p.jpg" alt="hero"
+      style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
+  </div>
+</section>
+
+<script>
+  // Daftar gambar game yang mau ditampilkan bergantian
+  const heroImages = [
+    "fc26.jpg",
+    "ml.jpg",
+    "minecraft.jpg",
+    "genshin.jpg",
+	"battle.jpg",
+	"ghost.jpg",
+	"punk.jpg",
+	"rdr.jpg",
+	"valo.jpg",
+    "fish.jpg",
+  ];
+
+  let currentIndex = 0;
+  const heroImageElement = document.getElementById("heroImage");
+
+  // Fungsi ganti gambar tiap beberapa detik
+  setInterval(() => {
+    currentIndex = (currentIndex + 1) % heroImages.length;
+    heroImageElement.src = heroImages[currentIndex];
+  }, 4000); // ganti setiap 4 detik
+</script>
+
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="controls" id="categories">
+      <div class="categories" id="categoryList">
+        <!-- Category buttons created by JS -->
+      </div>
+
+      <div class="spacer"></div>
+      <select id="sortSelect" class="sort-select">
+        <option value="default">Urutkan: Rekomendasi</option>
+        <option value="rating">Terbaik (Rating)</option>
+        <option value="newest">Terbaru</option>
+        <option value="alpha">A-Z</option>
+      </select>
+    </section>
+
+    <!-- GRID GAME -->
+    <section id="games" class="grid" aria-live="polite">
+      <!-- Game cards rendered by JS -->
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="panel">
+      <h2>Tentang GameWorld</h2>
+      <p>GameWorld adalah prototype katalog game untuk tujuan pembelajaran. Di sini siswa belajar membuat layout responsif, interaksi DOM, dan UI/UX dasar menggunakan HTML, CSS, dan JavaScript murni.</p>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="panel">
+      <h2>Kontak</h2>
+      <p>Untuk senang senang :</p>
+      <form id="contactForm">
+        <input id="name" placeholder="Nama" required style="width:48%;padding:10px;margin-right:4%;border-radius:8px;border:1px solid #e6e6e6">
+        <input id="email" type="email" placeholder="Email" required style="width:48%;padding:10px;border-radius:8px;border:1px solid #e6e6e6">
+        <textarea id="message" placeholder="Pesan" rows="4" style="width:100%;margin-top:10px;padding:10px;border-radius:8px;border:1px solid #e6e6e6"></textarea>
+        <div style="margin-top:10px"><button class="btn play-btn" type="submit">Kirim Pesan</button></div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- MODAL DETAIL -->
+  <div id="modal" class="modal" role="dialog" aria-hidden="true">
+    <div class="modal-panel" role="document">
+      <div class="modal-left"><img id="modalImg" src="" alt="cover"></div>
+      <div class="modal-right">
+        <button class="close-x" id="modalClose">✕</button>
+        <h2 id="modalTitle" style="margin-top:6px"></h2>
+        <p id="modalGenre" style="color:var(--muted);margin:6px 0 12px 0"></p>
+        <p id="modalDesc" style="line-height:1.5;color:#333"></p>
+
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+          <div class="meta-pill" id="modalRating">Rating: —</div>
+          <div class="meta-pill" id="modalYear">Tahun: —</div>
+          <div style="flex:1"></div>
+          <a id="playNow" class="play-btn" target="_blank" rel="noopener">Mainkan</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 GameWorld — Dibuat untuk Proyek SMP Kelas 8</footer>
+
+  <script>
+    // Data permainan (bisa ditambah oleh siswa)
+    const games = [
+      {id:1,title:'GTA IV',genre:'Adventure',desc:'Petualangan fantasi, jelajahi dunia misterius dan selesaikan quest.',img:'p.jpg',rating:4.5,year:2023,link:'https://example.com/mystic'},
+      {id:2,title:'Mobile Legend',genre:'Racing',desc:'Balapan seru dengan mobil cepat dan tantangan trek ekstrim.',img:'ml.jpg',rating:4.2,year:2024,link:'https://example.com/racing'},
+      {id:3,title:'MINECRAFT',genre:'Battle',desc:'Pertempuran melawan monster, tingkatkan gear dan skill.',img:'Minecraft.jpg',rating:4.7,year:2022,link:'https://example.com/battle'},
+      {id:4,title:'Petualangan Jokowi',genre:'Puzzle',desc:'Teka-teki menantang yang akan mengasah logika dan kreativitas.',img:'Jokowi.jpg',rating:4.4,year:2021,link:'https://example.com/puzzle'},
+      {id:5,title:'FC 26',genre:'Adventure',desc:'Game sepak bola resmi terbaru dengan grafis impresif dan mode permainan baru!.',img:'fc26.jpg',rating:4.1,year:2020,link:'https://example.com/sky'},
+      {id:6,title:'Genshin Impact',genre:'Adventure',desc:' game petualangan.',img:'genshin.jpg',rating:4.0,year:2025,link:'https://example.com/kart'},
+	  {id:7,title:'Battlefield 6',genre:'perang',desc:' game perang.',img:'battle.jpg',rating:5.3,year:2025,link:'https://example.com/kart'},
+	   {id:8,title:'GHOST OF YOTEI',genre:'perang',desc:' petualangan ninja.',img:'ghost.jpg',rating:6.5,year:2025,link:'https://example.com/kart'},
+	   {id:9,title:'Cyberpunk',genre:'perang',desc:' open word modern.',img:'punk.jpg',rating:4.5,year:2025,link:'https://example.com/kart'},
+	   {id:10,title:'RED DEAD REDEMTION II',genre:'  aksi',desc:' koboi.',img:'rdr.jpg',rating:1.00,year:2025,link:'https://example.com/kart'},
+	    {id:11,title:'VALORANT',genre:'  aksi',desc:' game online kompetitif 5vs5.',img:'valo.jpg',rating:10.0,year:2025,link:'https://example.com/kart'},
+		 {id:12,title:'Fishing Planet',genre:'  mancing',desc:' mancing.',img:'fish.jpg',rating:10.0,year:2025,link:'https://example.com/kart'},
+    ];
+    
+     
+
+    // Inisialisasi kategori unik
+    const categories = ['All',...new Set(games.map(g=>g.genre))];
+    const categoryList = document.getElementById('categoryList');
+    const grid = document.getElementById('games');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const sortSelect = document.getElementById('sortSelect');
+
+    let currentCategory = 'All';
+    let currentQuery = '';
+
+    function renderCategories(){
+      categoryList.innerHTML = '';
+      categories.forEach(cat =>{
+        const btn = document.createElement('button');
+        btn.className='category-btn'+(cat==='All'?' active':'');
+        btn.innerText = cat;
+        btn.addEventListener('click',()=>{
+          document.querySelectorAll('.category-btn').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          currentCategory = cat;
+          renderGames();
+        });
+        categoryList.appendChild(btn);
+      });
+    }
+
+    function renderGames(){
+      // filter
+      let list = games.filter(g=>{
+        const matchCat = currentCategory === 'All' || g.genre === currentCategory;
+        const q = currentQuery.trim().toLowerCase();
+        const matchQuery = !q || g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      // sort
+      const sort = sortSelect.value;
+      if(sort==='rating') list.sort((a,b)=>b.rating-a.rating);
+      else if(sort==='newest') list.sort((a,b)=>b.year-b.year);
+      else if(sort==='alpha') list.sort((a,b)=>a.title.localeCompare(b.title));
+
+      grid.innerHTML = '';
+      if(list.length===0){grid.innerHTML='<div style="padding:40px;background:white;border-radius:12px;grid-column:1/-1;text-align:center;color:var(--muted)">Tidak ada game ditemukan.</div>';return}
+
+      list.forEach(game=>{
+        const el = document.createElement('article');
+        el.className='game-card';
+        el.innerHTML = `
+          <img class="game-thumb" src="${game.img}" alt="${game.title}">
+          <div class="game-body">
+            <div class="game-title"><span>${game.title}</span><small style="font-size:12px;color:var(--muted)">${game.genre}</small></div>
+            <p class="game-desc">${game.desc}</p>
+            <div class="meta-row">
+              <div class="meta-pill">⭐ ${game.rating}</div>
+              <div class="meta-pill">${game.year}</div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-outline" data-id="${game.id}">Detail</button>
+              <a class="btn btn-primary" href="${game.link}" target="_blank" rel="noopener">Mainkan</a>
+            </div>
+          </div>
+        `;
+        // click area for detail too
+        el.querySelector('.btn-outline').addEventListener('click',()=>openModal(game.id));
+        el.querySelector('.game-thumb').addEventListener('click',()=>openModal(game.id));
+        grid.appendChild(el);
+      })
+    }
+
+    // Modal logic
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalGenre = document.getElementById('modalGenre');
+    const modalRating = document.getElementById('modalRating');
+    const modalYear = document.getElementById('modalYear');
+    const playNow = document.getElementById('playNow');
+    const modalClose = document.getElementById('modalClose');
+
+    function openModal(id){
+      if(!game) return;
+      modalImg.src = game.img;
+      const game = games.find(g=>g.id===id);
+      modalTitle.innerText = game.title;
+      modalDesc.innerText = game.desc;
+      modalGenre.innerText = game.genre;
+      modalRating.innerText = 'Rating: ' + game.rating;
+      modalYear.innerText = 'Tahun: ' + game.year;
+      playNow.href = game.link;
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden','false');
+    }
+
+    modalClose.addEventListener('click',()=>{modal.classList.remove('show');modal.setAttribute('aria-hidden','true')});
+    modal.addEventListener('click',(e)=>{if(e.target===modal) {modal.classList.remove('show');modal.setAttribute('aria-hidden','true')}});
+
+    // search & sort
+    searchBtn.addEventListener('click',()=>{currentQuery=searchInput.value;renderGames()});
+    searchInput.addEventListener('keyup',(e)=>{if(e.key==='Enter'){currentQuery=searchInput.value;renderGames()}});
+    sortSelect.addEventListener('change',renderGames);
+
+    // contact form (simulasi)
+    document.getElementById('contactForm').addEventListener('submit',function(e){e.preventDefault();alert('Terima kasih! Pesan Anda telah dikirim (simulasi).');this.reset()});
+
+    // theme toggle (contoh interaktif kecil)
+    document.getElementById('toggleTheme').addEventListener('click',()=>{document.body.classList.toggle('dark');alert('Fungsi tema: contoh interaksi (belum ada dark theme lengkap).')});
+
+    // init
+    renderCategories();
+    renderGames();
+
+  </script>
+</body>
+</html>
